@@ -1,6 +1,6 @@
 # MahKit.Localization
 
-Lightweight localization helpers for ASP.NET Core (.NET 8), with a set of common, reusable messages in English and Persian.
+Lightweight localization helpers for ASP.NET Core (.NET 10), with a set of common, reusable messages in English and Persian.
 
 ## Features
 
@@ -72,8 +72,8 @@ The culture is resolved per request, in this order:
 Messages contain placeholders, so the same text can be reused everywhere:
 
 ```csharp
-// "Product with id '42' was not found."  /  «محصول با شناسه «42» یافت نشد.»
-var message = string.Format(Messages.NotFoundById, Messages.Product, 42);
+// "Product with id '10' was not found."
+var message = string.Format(Messages.NotFoundById, Messages.Product, 10);
 
 // "Name is required."
 var required = string.Format(Messages.Required, "Name");
@@ -88,11 +88,10 @@ var required = string.Format(Messages.Required, "Name");
 | `Invalid` | `{0} is invalid.` |
 | `MinLength` / `MaxLength` | `{0} must be at least / must not exceed {1} characters.` |
 | `Unauthorized` / `Forbidden` | Generic authentication / permission messages |
-| `ValidationFailed` / `UnexpectedError` | Generic error messages |
 
 See the package's `Messages` resource for the full list.
 
 ## Requirements
 
-- .NET 8
+- .NET 10
 - ASP.NET Core
