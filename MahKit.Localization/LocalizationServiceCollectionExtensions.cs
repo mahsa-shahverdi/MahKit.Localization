@@ -1,54 +1,108 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using MahKit.Localization.Resources;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
+using System.Globalization;
 
 namespace MahKit.Localization;
 
+/// <summary>
+/// Provides extension methods for registering and configuring
+/// MahKit localization services and middleware.
+/// </summary>
 public static class LocalizationServiceCollectionExtensions
 {
-    /// <summary>
-    /// the default supported cultures: English (<c>en-US</c>) and Persian (<c>fa-IR</c>).
-    /// </summary>
+    // Default cultures supported when no custom configuration is provided.
     private static readonly string[] DefaultSupportedCultures = ["en-US", "fa-IR"];
 
     /// <summary>
-    /// Adds localization with the default supported cultures: English (<c>en-US</c>) and Persian (<c>fa-IR</c>).
-    /// The first culture, <c>en-US</c>, is used as the default.
+    /// Registers localization services using the default supported cultures.
     /// </summary>
-    public static IServiceCollection AddMahKitLocalization(this IServiceCollection services) => 
+    /// <param name="services">
+    /// The service collection to add the localization services to.
+    /// </param>
+    /// <returns>
+    /// The updated service collection.
+    /// </returns>
+    public static IServiceCollection AddMahKitLocalization(this IServiceCollection services) =>
         services.AddCore(DefaultSupportedCultures);
 
     /// <summary>
-    /// Adds localization using the cultures listed in the given configuration section.
-    /// Falls back to English (<c>en-US</c>) and Persian (<c>fa-IR</c>) if the section is missing or empty.
+    /// Registers localization services using the cultures specified
+    /// in the application configuration.
     /// </summary>
-    /// <param name="configuration">The application configuration.</param>
-    /// <param name="sectionName">The section containing an array of culture names.</param>
+    /// <param name="services">
+    /// The service collection to add the localization services to.
+    /// </param>
+    /// <param name="configuration">
+    /// The application configuration containing the supported cultures.
+    /// </param>
+    /// <param name="sectionName">
+    /// The configuration section name containing the supported cultures.
+    /// </param>
+    /// <returns>
+    /// The updated service collection.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="services"/> or
+    /// <paramref name="configuration"/> is null.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="sectionName"/> is null, empty,
+    /// or consists only of white-space characters, when no cultures
+    /// are configured, or when a configured culture is invalid.
+    /// </exception>
     public static IServiceCollection AddMahKitLocalization(
         this IServiceCollection services,
         IConfiguration configuration,
         string sectionName)
     {
-        var configured = configuration.GetSection(sectionName).Get<string[]>();
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sectionName);
 
-        return services.AddCore(configured is { Length: > 0 } 
-            ? configured 
-            : DefaultSupportedCultures);
+        var supportedCultures = configuration.GetSection(sectionName).Get<string[]>();
+
+        if (supportedCultures is not { Length: > 0 })
+            throw new ArgumentException(
+                string.Format(Messages.AtLeastOneItemRequired, Messages.CultureLable, $"{sectionName}"));
+
+        foreach (var culture in supportedCultures)
+        {
+            if (string.IsNullOrWhiteSpace(culture))
+                throw new ArgumentException(
+                    string.Format(Messages.Required, Messages.CultureLable));
+            try
+            {
+                _ = CultureInfo.GetCultureInfo(culture);
+            }
+            catch (CultureNotFoundException)
+            {
+                throw new ArgumentException(
+                    string.Format(Messages.Invalid, Messages.CultureLable, $"({culture})"));
+            }
+        }
+
+        return services.AddCore(supportedCultures);
     }
 
     /// <summary>
-    /// Registers the localization services and configures request localization.
+    /// Registers the localization services and configures the supported
+    /// cultures and UI cultures.
     /// </summary>
-    /// <param name="services">The service collection to add the services to.</param>
-    /// <param name="supportedCultures">
-    /// The supported culture names, e.g. <c>["en-US", "fa-IR"]</c>.
-    /// The first item is used as the default culture, so the array must not be empty.
+    /// <param name="services">
+    /// The service collection to add the localization services to.
     /// </param>
-    /// <returns>The same <see cref="IServiceCollection"/> so that calls can be chained.</returns>
+    /// <param name="supportedCultures">
+    /// The cultures supported by the application.
+    /// The first culture is used as the default culture.
+    /// </param>
+    /// <returns>
+    /// The updated service collection.
+    /// </returns>
     private static IServiceCollection AddCore(
-        this IServiceCollection services, 
-        string[] supportedCultures)
+    this IServiceCollection services,
+    string[] supportedCultures)
     {
         services.AddLocalization();
 
@@ -64,21 +118,20 @@ public static class LocalizationServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds the request localization middleware to the pipeline, using the cultures
-    /// configured by <c>AddMahKitLocalization</c>.
+    /// Adds the request localization middleware to the application pipeline.
     /// </summary>
-    /// <remarks>
-    /// Call this before any middleware or endpoint that produces localized messages,
-    /// for example before <c>MapGet</c> or <c>MapControllers</c>.
-    /// <c>AddMahKitLocalization</c> must be called first.
-    /// </remarks>
-    /// <param name="app">The application builder.</param>
-    /// <returns>The same <see cref="IApplicationBuilder"/> so that calls can be chained.</returns>
+    /// <param name="app">
+    /// The application builder used to configure the middleware pipeline.
+    /// </param>
+    /// <returns>
+    /// The application builder with the localization middleware added.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="app"/> is null.
+    /// </exception>
     public static IApplicationBuilder UseMahKitLocalization(this IApplicationBuilder app)
     {
-        var options = app.ApplicationServices
-            .GetRequiredService<IOptions<RequestLocalizationOptions>>().Value;
-
-        return app.UseRequestLocalization(options);
+        ArgumentNullException.ThrowIfNull(app);
+        return app.UseRequestLocalization();
     }
 }

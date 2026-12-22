@@ -165,4 +165,10 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>خطای غیرمنتظره؛ لطفاً چند دقیقه دیگر تلاش کنید.</value>
   </data>
+  <data name="AtLeastOneItemRequired" xml:space="preserve">
+    <value>حداقل یک {0} باید مشخص شود.</value>
+  </data>
+  <data name="CultureLable" xml:space="preserve">
+    <value>فرهنگ</value>
+  </data>
 </root>

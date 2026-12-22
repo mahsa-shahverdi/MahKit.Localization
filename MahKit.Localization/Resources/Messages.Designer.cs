@@ -70,11 +70,29 @@ namespace MahKit.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to At least one {0} must be specified..
+        /// </summary>
+        public static string AtLeastOneItemRequired {
+            get {
+                return ResourceManager.GetString("AtLeastOneItemRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} was created successfully..
         /// </summary>
         public static string CreatedSuccessfully {
             get {
                 return ResourceManager.GetString("CreatedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to culture.
+        /// </summary>
+        public static string CultureLable {
+            get {
+                return ResourceManager.GetString("CultureLable", resourceCulture);
             }
         }
         

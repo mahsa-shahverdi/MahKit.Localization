@@ -178,4 +178,10 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>An unexpected error occurred. Please try again later.</value>
   </data>
+  <data name="AtLeastOneItemRequired" xml:space="preserve">
+    <value>At least one {0} must be specified.</value>
+  </data>
+  <data name="CultureLable" xml:space="preserve">
+    <value>culture</value>
+  </data>
 </root>
