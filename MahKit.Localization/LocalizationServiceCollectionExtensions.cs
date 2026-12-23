@@ -24,8 +24,11 @@ public static class LocalizationServiceCollectionExtensions
     /// <returns>
     /// The updated service collection.
     /// </returns>
-    public static IServiceCollection AddMahKitLocalization(this IServiceCollection services) =>
-        services.AddCore(DefaultSupportedCultures);
+    public static IServiceCollection AddMahKitLocalization(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return services.AddCore(DefaultSupportedCultures);
+    }
 
     /// <summary>
     /// Registers localization services using the cultures specified
