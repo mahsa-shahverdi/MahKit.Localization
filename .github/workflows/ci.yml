@@ -1,0 +1,43 @@
+# The workflow's display name, shown in the GitHub Actions tab.
+# Continuous integration: builds the solution and runs all tests.
+name: CI
+
+# The events that trigger this workflow.
+on:
+  # Execute when code is pushed, but only if the push was to the master branch.
+  push:
+    branches: [ master ]
+  # Also run when someone submits a Pull Request, so it’s clear whether the tests pass before the merge.
+  pull_request:
+  # Also execute when triggered by another workflow. Here, `publish.yml` invokes it prior to publication.
+  workflow_call:  
+
+# What permissions does this workflow have?
+# The access permissions are provided by a temporary token that GitHub generates for each run (GITHUB_TOKEN).
+permissions:
+  contents: read
+  # it can only read the repository code; it cannot modify anything or push changes.
+  # If malicious code or an action is executed, it cannot manipulate the repository using this token.
+
+# Tasks performed by the workflow.
+jobs:
+  # The name of this job
+  test:
+    # Run on a fresh Linux virtual machine.
+    runs-on: ubuntu-latest
+    # Job stages, in order from top to bottom. If one fails, the subsequent ones will not be executed.
+    steps:
+      # uses: Use a pre-built action.
+      # `actions/checkout@v7` downloads the repository code onto the machine. Initially, the machine does not have the code. `@v7` refers to the version of the action.
+      - uses: actions/checkout@v7
+      # Install the .NET SDK using actions/setup-dotnet@v6.
+      - uses: actions/setup-dotnet@v6
+        # with: action inputs.
+        with:
+          # .NET 10, its latest patch.
+          dotnet-version: 10.0.x
+      
+      # Run this command in the terminal.
+      - name: Test
+        # Build it and run the tests using this command.
+        run: dotnet test -c Release

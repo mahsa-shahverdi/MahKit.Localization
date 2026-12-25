@@ -1,35 +1,68 @@
+# name: The workflow's display name in the Actions tab.
 name: Publish NuGet
 
+# on: The events that trigger this workflow.
 on:
   push:
+    # tags: Runs only when a tag starting with "v" is pushed (e.g. v1.2.0).
     tags: [ 'v*' ]
 
+# permissions: Default access of GITHUB_TOKEN for all jobs.
 permissions:
-  id-token: write
   contents: read
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+  # test: Runs the CI workflow first.
+  test:
+    # uses: Calls another workflow from this repository.
+    uses: ./.github/workflows/ci.yml
 
-      - uses: actions/setup-dotnet@v4
+  # publish: Packs the library and pushes it to nuget.org.
+  publish:
+    # needs: Runs only if the test job succeeds.
+    needs: test
+    runs-on: ubuntu-latest
+    # permissions: Overrides the default permissions for this job.
+    permissions:
+      # contents: Allows the workflow to read the repository's contents.
+      contents: read
+      # id-token: Allows GitHub Actions to request a signed OIDC token from GitHub's OIDC Provider, 
+      # which NuGet.org uses to verify the workflow's identity for Trusted Publishing.
+      id-token: write
+    steps:
+      # download the repository code.
+      - uses: actions/checkout@v7
+
+      # install the .NET SDK.
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
+      # build the NuGet package into ./nupkgs, using the tag as the version.
+      # GITHUB_REF_NAME: The short name holds the tag that triggered the workflow.
+      # #v: if the first character of the string is 'v', remove it.
+      # GITHUB_REF_NAME=v1.0.0-preview.2  ---->  1.0.0-preview.2
+      # ContinuousIntegrationBuild: enables CI-specific build settings.
       - name: Pack
-        run: dotnet pack -c Release -o ./nupkgs
+        run: >
+          dotnet pack MahKit.Localization/MahKit.Localization.csproj
+          -c Release -o ./nupkgs
+          -p:Version="${GITHUB_REF_NAME#v}"
+          -p:ContinuousIntegrationBuild=true
 
+      # Exchange the OIDC token for a short-lived NuGet API key.
       - name: NuGet login (OIDC)
         uses: NuGet/login@v1
+        # id: Lets later steps read this step's outputs.
         id: login
         with:
+          # user: nuget.org username, stored as a repository secret.
           user: ${{ secrets.NUGET_USER }}
 
+      # Upload the package; skip it if this version already exists.
       - name: Push
         run: >
-          dotnet nuget push ./nupkgs/*.nupkg
-          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          dotnet nuget push "./nupkgs/*.nupkg"
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate
