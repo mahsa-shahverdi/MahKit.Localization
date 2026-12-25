@@ -90,9 +90,9 @@ namespace MahKit.Localization.Resources {
         /// <summary>
         ///   Looks up a localized string similar to culture.
         /// </summary>
-        public static string CultureLable {
+        public static string CultureLabel {
             get {
-                return ResourceManager.GetString("CultureLable", resourceCulture);
+                return ResourceManager.GetString("CultureLabel", resourceCulture);
             }
         }
         

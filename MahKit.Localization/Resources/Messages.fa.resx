@@ -168,7 +168,7 @@
   <data name="AtLeastOneItemRequired" xml:space="preserve">
     <value>حداقل یک {0} باید مشخص شود.</value>
   </data>
-  <data name="CultureLable" xml:space="preserve">
+  <data name="CultureLabel" xml:space="preserve">
     <value>فرهنگ</value>
   </data>
 </root>

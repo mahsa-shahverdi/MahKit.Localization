@@ -181,7 +181,7 @@
   <data name="AtLeastOneItemRequired" xml:space="preserve">
     <value>At least one {0} must be specified.</value>
   </data>
-  <data name="CultureLable" xml:space="preserve">
+  <data name="CultureLabel" xml:space="preserve">
     <value>culture</value>
   </data>
 </root>

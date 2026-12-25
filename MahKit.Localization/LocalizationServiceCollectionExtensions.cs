@@ -56,9 +56,9 @@ public static class LocalizationServiceCollectionExtensions
     /// are configured, or when a configured culture is invalid.
     /// </exception>
     public static IServiceCollection AddMahKitLocalization(
-        this IServiceCollection services,
-        IConfiguration configuration,
-        string sectionName)
+    this IServiceCollection services,
+    IConfiguration configuration,
+    string sectionName)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
@@ -68,21 +68,21 @@ public static class LocalizationServiceCollectionExtensions
 
         if (supportedCultures is not { Length: > 0 })
             throw new ArgumentException(
-                string.Format(Messages.AtLeastOneItemRequired, Messages.CultureLable, $"{sectionName}"));
+                string.Format(Messages.AtLeastOneItemRequired, $"{Messages.CultureLabel} ({sectionName})"));
 
         foreach (var culture in supportedCultures)
         {
             if (string.IsNullOrWhiteSpace(culture))
                 throw new ArgumentException(
-                    string.Format(Messages.Required, Messages.CultureLable));
+                    string.Format(Messages.Required, Messages.CultureLabel));
             try
             {
-                _ = CultureInfo.GetCultureInfo(culture);
+                _ = CultureInfo.GetCultureInfo(culture, predefinedOnly: true);
             }
             catch (CultureNotFoundException)
             {
                 throw new ArgumentException(
-                    string.Format(Messages.Invalid, Messages.CultureLable, $"({culture})"));
+                    string.Format(Messages.Invalid, $"{Messages.CultureLabel} ({culture})"));
             }
         }
 
